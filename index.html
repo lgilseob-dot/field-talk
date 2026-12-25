@@ -1,1163 +1,863 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="현장소통">
-    <meta name="theme-color" content="#1e3a8a">
-    <title>현장소통 - PHC 파일·콘크리트</title>
-    <style>
-        /* Reset & Base Styles - Zero External Dependencies */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans Khmer", sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
-            line-height: 1.45;
-            min-height: 100vh;
-            width: 100%;
-            overflow-x: hidden;
-        }
-        button, input, textarea, select {
-            font-family: inherit;
-            font-size: inherit;
-        }
-        /* App Container - Normal Flow for iOS WebView Compatibility */
-        .app-wrap {
-            width: 100%;
-            max-width: 520px;
-            margin: 0 auto;
-            min-height: 100vh;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            padding-bottom: 76px;
-        }
-        /* Header */
-        .app-header {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            background: #1e3a8a;
-            color: #ffffff;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
-        }
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-        }
-        .logo-badge {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            background: #f59e0b;
-            color: #1e3a8a;
-            font-weight: 900;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .header-title { font-size: 17px; font-weight: 800; line-height: 1.15; letter-spacing: -0.3px; }
-        .header-sub { font-size: 11px; color: #bfdbfe; margin-top: 2px; }
-        .header-right { display: flex; align-items: center; gap: 6px; }
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(16, 185, 129, 0.18);
-            border: 1px solid rgba(52, 211, 153, 0.45);
-            color: #d1fae5;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 9px;
-            border-radius: 999px;
-        }
-        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
-        .btn-header-home {
-            background: rgba(255,255,255,0.16);
-            color: #fff;
-            border: none;
-            border-radius: 9px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            display: none;
-        }
-        .btn-header-home.show { display: inline-flex; align-items: center; gap: 4px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>현장소통 - PHC 파일·콘크리트</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #2563eb;
+      --green: #059669;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Khmer OS", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
 
-        /* Main Area */
-        .app-main {
-            flex: 1;
-            width: 100%;
-            padding: 14px;
-        }
-        .view { display: none; }
-        .view.active { display: block; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #f59e0b; color: #1e3a8a;
+      font-weight: 900; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 11px; opacity: 0.85; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .btn-header {
+      background: rgba(255,255,255,0.2);
+      border: none; color: #fff;
+      border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
 
-        /* Hero Banner */
-        .hero-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 14px;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-        .hero-eyebrow { font-size: 10px; font-weight: 800; color: #1d4ed8; letter-spacing: 0.4px; }
-        .hero-title { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-        .hero-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
-        .hero-flag { font-size: 20px; margin-left: 8px; flex-shrink: 0; }
+    main { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
 
-        /* 2-Column Static Menu Grid */
-        .menu-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .menu-btn {
-            border: none;
-            border-radius: 16px;
-            padding: 14px;
-            min-height: 98px;
-            text-align: left;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-            transition: transform 0.1s ease, opacity 0.1s ease;
-        }
-        .menu-btn:active { transform: scale(0.97); opacity: 0.92; }
-        .menu-btn.full { grid-column: span 2; min-height: 82px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
-        .menu-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            background: rgba(0, 0, 0, 0.16);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .menu-icon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .menu-title { font-size: 15px; font-weight: 800; line-height: 1.2; margin-top: 8px; }
-        .menu-btn.full .menu-title { margin-top: 0; }
-        .menu-desc { font-size: 11px; opacity: 0.88; margin-top: 3px; line-height: 1.25; }
+    .banner {
+      background: #fff; border-radius: 14px; padding: 14px;
+      margin-bottom: 14px; border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .banner-sub { font-size: 11px; color: var(--primary-light); font-weight: 700; }
+    .banner-title { font-size: 15px; font-weight: 800; margin: 2px 0; }
+    .banner-desc { font-size: 12px; color: var(--muted); }
 
-        /* Menu Colors */
-        .c-blue { background: #2563eb; color: #fff; }
-        .c-emerald { background: #059669; color: #fff; }
-        .c-indigo { background: #4f46e5; color: #fff; }
-        .c-sky { background: #0284c7; color: #fff; }
-        .c-amber { background: #f59e0b; color: #0f172a; }
-        .c-slate { background: #334155; color: #fff; }
-        .c-teal { background: #0d9488; color: #fff; }
-        .c-red { background: #dc2626; color: #fff; }
-        .c-orange { background: #ea580c; color: #fff; }
-        .c-purple { background: #7c3aed; color: #fff; }
-        .c-rose { background: #e11d48; color: #fff; }
+    .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .menu-card {
+      border: none; border-radius: 16px; padding: 16px 14px;
+      text-align: left; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .menu-card .icon { font-size: 22px; }
+    .menu-card .label { font-size: 15px; font-weight: 800; }
+    .menu-card .desc { font-size: 11px; opacity: 0.9; }
 
-        .glossary-banner {
-            margin-top: 12px;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e3a8a;
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 11px;
-            font-weight: 600;
-            text-align: center;
-        }
+    .bg-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .bg-green { background: linear-gradient(135deg, #059669, #047857); }
+    .bg-purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .bg-orange { background: linear-gradient(135deg, #ea580c, #c2410c); }
+    .bg-teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .bg-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
 
-        /* Sub-View Common Elements */
-        .sub-header {
-            border-radius: 16px;
-            padding: 13px 14px;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-        }
-        .sub-header h2 { font-size: 16px; font-weight: 800; }
-        .sub-header p { font-size: 11px; opacity: 0.9; margin-top: 2px; }
-        .btn-back {
-            background: rgba(255,255,255,0.2);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            padding: 7px 11px;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        .card {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        }
-        .card-title { font-size: 13px; font-weight: 800; color: #1e293b; margin-bottom: 8px; }
-        .input-ctrl, .textarea-ctrl, .select-ctrl {
-            width: 100%;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 11px 12px;
-            font-size: 14px;
-            color: #0f172a;
-            background: #ffffff;
-            outline: none;
-        }
-        .input-ctrl:focus, .textarea-ctrl:focus, .select-ctrl:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-        .textarea-ctrl { resize: vertical; min-height: 76px; }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border: none;
-            border-radius: 12px;
-            padding: 11px 14px;
-            font-size: 13px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-        .btn:active { transform: scale(0.98); }
-        .btn-block { width: 100%; }
-        .btn-primary { background: #1e3a8a; color: #fff; }
-        .btn-blue { background: #2563eb; color: #fff; }
-        .btn-emerald { background: #059669; color: #fff; }
-        .btn-amber { background: #f59e0b; color: #0f172a; }
-        .btn-red { background: #dc2626; color: #fff; }
-        .btn-outline { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
-        .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    .page-header {
+      border-radius: 14px; padding: 14px; color: #fff;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .page-header h2 { margin: 0; font-size: 17px; }
+    .page-header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
 
-        .btn-mic-big {
-            width: 96px;
-            height: 96px;
-            border-radius: 50%;
-            border: none;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            margin: 10px auto;
-            font-size: 12px;
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.16);
-        }
-        .btn-mic-big.recording {
-            background: #dc2626 !important;
-            animation: pulse 1.2s infinite;
-        }
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.6); }
-            70% { box-shadow: 0 0 0 16px rgba(220,38,38,0); }
-            100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
-        }
-        .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-        .chip {
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            color: #1e293b;
-            border-radius: 999px;
-            padding: 6px 10px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .chip:active { background: #dbeafe; border-color: #60a5fa; }
-        .result-box {
-            background: #eff6ff;
-            border: 1px solid #93c5fd;
-            border-radius: 14px;
-            padding: 13px;
-            margin-top: 10px;
-        }
-        .result-km { font-size: 17px; font-weight: 800; color: #1e3a8a; line-height: 1.5; margin-top: 4px; word-break: keep-all; }
-        .result-ko { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 4px; }
-        .row-gap { display: flex; gap: 8px; margin-top: 8px; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .card {
+      background: #fff; border-radius: 16px; padding: 16px;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
 
-        /* Chat Bubbles */
-        .chat-box {
-            background: #e2e8f0;
-            border-radius: 14px;
-            padding: 12px;
-            min-height: 220px;
-            max-height: 46vh;
-            overflow-y: auto;
-            margin-bottom: 10px;
-        }
-        .bubble-wrap { display: flex; flex-direction: column; margin-bottom: 10px; }
-        .bubble-wrap.ko { align-items: flex-end; }
-        .bubble-wrap.km { align-items: flex-start; }
-        .bubble-meta { font-size: 10px; color: #64748b; font-weight: 700; margin-bottom: 3px; }
-        .bubble {
-            max-width: 86%;
-            padding: 10px 12px;
-            border-radius: 14px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-        }
-        .bubble-wrap.ko .bubble { background: #1d4ed8; color: #fff; border-top-right-radius: 4px; }
-        .bubble-wrap.km .bubble { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-top-left-radius: 4px; }
-        .bubble-src { font-size: 11px; opacity: 0.85; margin-bottom: 3px; }
-        .bubble-dst { font-size: 14px; font-weight: 800; line-height: 1.4; }
+    .mic-wrap { text-align: center; padding: 12px 0; }
+    .mic-btn {
+      width: 110px; height: 110px; border-radius: 50%;
+      border: none; background: var(--primary-light); color: #fff;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37,99,235,0.35);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .mic-btn.green { background: var(--green); box-shadow: 0 8px 20px rgba(5,150,105,0.35); }
+    .mic-btn.listening {
+      background: #dc2626 !important;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.6); }
+      70% { box-shadow: 0 0 0 18px rgba(220,38,38,0); }
+      100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    }
+    .mic-status { margin-top: 10px; font-size: 13px; color: var(--muted); font-weight: 600; min-height: 20px; }
+    .live-preview {
+      margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+      background: #f8fafc; border: 1px dashed #cbd5e1;
+      font-size: 13px; color: #0f172a; min-height: 20px; display: none;
+    }
 
-        /* Checklist Item */
-        .check-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            cursor: pointer;
-        }
-        .check-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: #dc2626; flex-shrink: 0; }
-        .check-ko { font-size: 13px; font-weight: 800; color: #0f172a; }
-        .check-km { font-size: 12px; color: #475569; margin-top: 2px; }
+    .quick-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 8px; }
+    .quick-btn {
+      width: 100%; text-align: left; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 13px; color: var(--text);
+      margin-bottom: 6px; cursor: pointer;
+    }
+    .input-row { display: flex; gap: 6px; margin-top: 10px; }
+    .input-row input {
+      flex: 1; padding: 11px 12px; border: 1px solid #cbd5e1;
+      border-radius: 10px; font-size: 14px; outline: none;
+    }
+    .btn-send {
+      border: none; border-radius: 10px; padding: 0 14px;
+      font-weight: 700; font-size: 13px; color: #fff;
+      background: var(--primary); cursor: pointer; white-space: nowrap;
+    }
+    .btn-send.green { background: var(--green); }
 
-        /* Sample List Button */
-        .sample-btn {
-            width: 100%;
-            text-align: left;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 11px;
-            padding: 9px 11px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 6px;
-            cursor: pointer;
-        }
-        .sample-btn:active { background: #eff6ff; border-color: #93c5fd; }
+    .result-box {
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 12px; padding: 14px; margin-top: 10px;
+    }
+    .result-label { font-size: 11px; color: #1d4ed8; font-weight: 700; margin-bottom: 4px; }
+    .result-text { font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.5; word-break: keep-all; }
+    .result-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .btn-sm {
+      border: none; border-radius: 8px; padding: 7px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      background: #2563eb; color: #fff;
+    }
+    .btn-sm.outline { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
 
-        /* Bottom Navigation Bar */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 520px;
-            background: #ffffff;
-            border-top: 1px solid #cbd5e1;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            height: 62px;
-            z-index: 60;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
-        }
-        .nav-item {
-            border: none;
-            background: transparent;
-            color: #64748b;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .nav-item.active { color: #1e3a8a; }
-        .nav-item.safety.active { color: #dc2626; }
+    .chat-box {
+      height: 300px; overflow-y: auto; background: #e2e8f0;
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .chat-empty { text-align: center; color: #64748b; font-size: 13px; margin: auto; }
+    .bubble {
+      max-width: 82%; padding: 10px 12px; border-radius: 14px;
+      font-size: 14px; line-height: 1.4; word-break: break-word;
+    }
+    .bubble.ko { align-self: flex-end; background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.km { align-self: flex-start; background: #ffffff; color: #0f172a; border-bottom-left-radius: 4px; }
+    .bubble .meta { font-size: 10px; opacity: 0.75; margin-bottom: 3px; }
+    .bubble .trans { font-weight: 700; margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.25); }
+    .bubble.km .trans { border-top-color: #e2e8f0; color: #1e40af; }
 
-        /* Toast */
-        #toast {
-            position: fixed;
-            top: 72px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #0f172a;
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            z-index: 100;
-            display: none;
-            max-width: 90%;
-            text-align: center;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-        }
+    .chat-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .btn-talk {
+      border: none; border-radius: 10px; padding: 12px 8px;
+      font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
+    }
+    .btn-talk.listening { background: #dc2626 !important; }
 
-        /* Print Styles for PDF */
-        @media print {
-            .app-header, .bottom-nav, .no-print { display: none !important; }
-            .app-wrap { max-width: 100%; padding: 0; background: #fff; }
-            #doc-preview-card { border: none; box-shadow: none; padding: 0; }
-        }
-    </style>
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    }
+    nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--primary-light); font-weight: 800; }
+    nav button span.nav-icon { font-size: 18px; }
+
+    #toast {
+      position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      background: rgba(15,23,42,0.92); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      z-index: 9998; display: none; text-align: center; max-width: 88%;
+    }
+  </style>
 </head>
 <body>
-<div class="app-wrap">
-    <!-- Top Header -->
-    <header class="app-header">
-        <div class="header-left" onclick="go('home')">
-            <div class="logo-badge">現</div>
-            <div>
-                <div class="header-title">현장소통</div>
-                <div class="header-sub">PHC 파일·콘크리트 · 한국어/크메르어</div>
-            </div>
-        </div>
-        <div class="header-right">
-            <button id="headerHomeBtn" class="btn-header-home" onclick="go('home')">← 홈</button>
-            <span class="status-pill"><span class="status-dot"></span>온라인</span>
-        </div>
-    </header>
 
-    <main class="app-main">
-        <!-- HOME VIEW: Static HTML so all 11 buttons render INSTANTLY -->
-        <section id="view-home" class="view active">
-            <div class="hero-card">
-                <div>
-                    <div class="hero-eyebrow">PHC 파일 · 콘크리트 현장 전용</div>
-                    <div class="hero-title">관리자 · 캄보디아 근로자 14명 통합 소통</div>
-                    <div class="hero-desc">버튼을 눌러 통역, 업무지시, 교육을 바로 실행하세요.</div>
-                </div>
-                <div class="hero-flag">🇰🇷🤝🇰🇭</div>
-            </div>
-
-            <div class="menu-grid">
-                <!-- 1. 한국어로 말하기 -->
-                <button class="menu-btn c-blue" onclick="go('speak-ko')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></div>
-                    <div>
-                        <div class="menu-title">한국어로 말하기</div>
-                        <div class="menu-desc">한국어 음성 → 크메르어 출력</div>
-                    </div>
-                </button>
-                <!-- 2. 크메르어로 말하기 -->
-                <button class="menu-btn c-emerald" onclick="go('speak-km')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M8 22h8"/></svg></div>
-                    <div>
-                        <div class="menu-title">크메르어로 말하기</div>
-                        <div class="menu-desc">크메르어 음성 → 한국어 출력</div>
-                    </div>
-                </button>
-                <!-- 3. 양방향 대화 -->
-                <button class="menu-btn c-indigo" onclick="go('twoway')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-                    <div>
-                        <div class="menu-title">양방향 대화</div>
-                        <div class="menu-desc">채팅형 연속 대화 · 기록 저장</div>
-                    </div>
-                </button>
-                <!-- 4. 문자 번역 -->
-                <button class="menu-btn c-sky" onclick="go('text')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></div>
-                    <div>
-                        <div class="menu-title">문자 번역</div>
-                        <div class="menu-desc">현장 용어 반영 · 복사/공유</div>
-                    </div>
-                </button>
-                <!-- 5. 업무지시 -->
-                <button class="menu-btn c-amber" onclick="go('workorder')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></div>
-                    <div>
-                        <div class="menu-title">업무지시</div>
-                        <div class="menu-desc">AI 지시 정리 · 이해 확인</div>
-                    </div>
-                </button>
-                <!-- 6. 생산교육 -->
-                <button class="menu-btn c-slate" onclick="go('production')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg></div>
-                    <div>
-                        <div class="menu-title">생산교육</div>
-                        <div class="menu-desc">공정·작업순서 · 사진 설명</div>
-                    </div>
-                </button>
-                <!-- 7. 품질교육 -->
-                <button class="menu-btn c-teal" onclick="go('quality')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m8 11 2 2 4-4"/></svg></div>
-                    <div>
-                        <div class="menu-title">품질교육</div>
-                        <div class="menu-desc">품질기준 · 불량 원인/예방</div>
-                    </div>
-                </button>
-                <!-- 8. 안전교육 -->
-                <button class="menu-btn c-red" onclick="go('safety')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></div>
-                    <div>
-                        <div class="menu-title">안전교육</div>
-                        <div class="menu-desc">보호구 · 위험요소 · 비상대응</div>
-                    </div>
-                </button>
-                <!-- 9. 설비교육 -->
-                <button class="menu-btn c-orange" onclick="go('equipment')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-                    <div>
-                        <div class="menu-title">설비교육</div>
-                        <div class="menu-desc">호이스트·크레인·몰드 점검</div>
-                    </div>
-                </button>
-                <!-- 10. 문서 제작 -->
-                <button class="menu-btn c-purple" onclick="go('document')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg></div>
-                    <div>
-                        <div class="menu-title">문서 제작</div>
-                        <div class="menu-desc">한·크 병기 · PDF/Word 저장</div>
-                    </div>
-                </button>
-                <!-- 11. 직원 상담 -->
-                <button class="menu-btn c-rose full" onclick="go('counseling')">
-                    <div class="menu-icon"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
-                    <div>
-                        <div class="menu-title">직원 상담</div>
-                        <div class="menu-desc">근무 · 급여 · 근태 · 생활 고충 상담 (개인정보 보호)</div>
-                    </div>
-                </button>
-            </div>
-
-            <div class="glossary-banner">
-                💡 내장 전문용어: 몰드 · 호이스트 · 크레인 · 양생 · 배치플랜트 · 슬래그 · 보일러 · 보호구 · 위험성평가
-            </div>
-        </section>
-
-        <!-- 1. 한국어로 말하기 -->
-        <section id="view-speak-ko" class="view">
-            <div class="sub-header c-blue">
-                <div><h2>한국어로 말하기</h2><p>한국어 음성 → 크메르어 번역 · 음성 출력</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card" style="text-align:center;">
-                <p style="font-size:13px;font-weight:700;color:#334155;">아래 마이크를 누르고 한국어로 말씀하세요</p>
-                <button id="micKoBtn" class="btn-mic-big c-blue" onclick="startSingleVoice('ko')">마이크</button>
-                <p id="micKoStatus" style="font-size:12px;color:#64748b;min-height:18px;"></p>
-                <div style="text-align:left;margin-top:12px;">
-                    <div class="card-title">빠른 현장 문장 (터치 즉시 번역)</div>
-                    <button class="sample-btn" onclick="runSingleTranslate('ko','2호기 호이스트 점검하고 몰드 정리해 주세요.')">• 2호기 호이스트 점검하고 몰드 정리해 주세요.</button>
-                    <button class="sample-btn" onclick="runSingleTranslate('ko','양생실 온도 확인 후 작업장 바닥 슬래그를 청소하세요.')">• 양생실 온도 확인 후 작업장 바닥 슬래그를 청소하세요.</button>
-                    <button class="sample-btn" onclick="runSingleTranslate('ko','크레인 작업 중에는 반드시 안전모와 안전화를 착용하세요.')">• 크레인 작업 중에는 반드시 안전모와 안전화를 착용하세요.</button>
-                </div>
-                <div class="row-gap">
-                    <input id="koInput" class="input-ctrl" placeholder="직접 한국어 입력...">
-                    <button class="btn btn-primary" style="flex-shrink:0;" onclick="runSingleTranslate('ko', document.getElementById('koInput').value)">번역</button>
-                </div>
-            </div>
-            <div id="koResult" class="card" style="display:none;">
-                <div style="font-size:11px;font-weight:700;color:#64748b;">한국어 원문</div>
-                <div id="koSrcText" class="result-ko"></div>
-                <div class="result-box">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:11px;font-weight:800;color:#1d4ed8;">크메르어 번역</span>
-                        <div style="display:flex;gap:6px;">
-                            <button class="btn btn-blue btn-sm" onclick="speak(document.getElementById('koDstText').textContent,'km-KH')">듣기</button>
-                            <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('koDstText').textContent)">복사</button>
-                        </div>
-                    </div>
-                    <div id="koDstText" class="result-km"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. 크메르어로 말하기 -->
-        <section id="view-speak-km" class="view">
-            <div class="sub-header c-emerald">
-                <div><h2>크메르어로 말하기</h2><p>크메르어 음성 → 한국어 번역 · 음성 출력</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card" style="text-align:center;">
-                <p style="font-size:13px;font-weight:700;color:#334155;">근로자가 마이크를 누르고 크메르어로 말합니다</p>
-                <button id="micKmBtn" class="btn-mic-big c-emerald" onclick="startSingleVoice('km')">និយាយ</button>
-                <p id="micKmStatus" style="font-size:12px;color:#64748b;min-height:18px;"></p>
-                <div style="text-align:left;margin-top:12px;">
-                    <div class="card-title">자주 쓰는 근로자 응답 (터치 즉시 번역)</div>
-                    <button class="sample-btn" onclick="runSingleTranslate('km','យល់ហើយ បង! ខ្ញុំនឹងធ្វើភ្លាមៗ។')">• យល់ហើយ បង! ខ្ញុំនឹងធ្វើភ្លាមៗ។</button>
-                    <button class="sample-btn" onclick="runSingleTranslate('km','ម៉ាស៊ីនមានសំឡេងខុសប្រក្រតី សូមជួយពិនិត្យ។')">• ម៉ាស៊ីនមានសំឡេងខុសប្រក្រតី សូមជួយពិនិត្យ។</button>
-                </div>
-                <div class="row-gap">
-                    <input id="kmInput" class="input-ctrl" placeholder="크메르어 직접 입력...">
-                    <button class="btn btn-emerald" style="flex-shrink:0;" onclick="runSingleTranslate('km', document.getElementById('kmInput').value)">번역</button>
-                </div>
-            </div>
-            <div id="kmResult" class="card" style="display:none;">
-                <div style="font-size:11px;font-weight:700;color:#64748b;">크메르어 원문</div>
-                <div id="kmSrcText" class="result-km" style="font-size:15px;"></div>
-                <div class="result-box" style="background:#ecfdf5;border-color:#6ee7b7;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:11px;font-weight:800;color:#047857;">한국어 번역</span>
-                        <div style="display:flex;gap:6px;">
-                            <button class="btn btn-emerald btn-sm" onclick="speak(document.getElementById('kmDstText').textContent,'ko-KR')">듣기</button>
-                            <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('kmDstText').textContent)">복사</button>
-                        </div>
-                    </div>
-                    <div id="kmDstText" class="result-ko" style="font-size:17px;"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. 양방향 대화 -->
-        <section id="view-twoway" class="view">
-            <div class="sub-header c-indigo">
-                <div><h2>양방향 대화</h2><p>한 대의 스마트폰으로 연속 대화</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div id="chatBox" class="chat-box">
-                <div style="text-align:center;color:#64748b;font-size:12px;padding:30px 10px;">대화 기록이 없습니다.<br>아래 버튼으로 대화를 시작하세요.</div>
-            </div>
-            <div class="card">
-                <div class="grid-2" style="margin-bottom:8px;">
-                    <button id="twoKoBtn" class="btn btn-blue" onclick="twoWayVoice('ko')">🇰🇷 한국어 말하기</button>
-                    <button id="twoKmBtn" class="btn btn-emerald" onclick="twoWayVoice('km')">🇰🇭 크메르어 말하기</button>
-                </div>
-                <div class="row-gap">
-                    <input id="twoInput" class="input-ctrl" placeholder="메시지 직접 입력...">
-                    <button class="btn btn-blue btn-sm" style="flex-shrink:0;" onclick="twoWaySend('ko')">KO→KM</button>
-                    <button class="btn btn-emerald btn-sm" style="flex-shrink:0;" onclick="twoWaySend('km')">KM→KO</button>
-                </div>
-                <button class="btn btn-outline btn-block btn-sm" style="margin-top:8px;" onclick="clearChat()">대화 기록 지우기</button>
-            </div>
-        </section>
-
-        <!-- 4. 문자 번역 -->
-        <section id="view-text" class="view">
-            <div class="sub-header c-sky">
-                <div><h2>문자 번역</h2><p>제조현장 전문용어 · 치수/단위 보존</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card">
-                <div class="card-title">현장 용어 빠른 삽입</div>
-                <div class="chip-row">
-                    <span class="chip" onclick="appendTerm('textSrc','몰드 ')">몰드</span>
-                    <span class="chip" onclick="appendTerm('textSrc','호이스트 ')">호이스트</span>
-                    <span class="chip" onclick="appendTerm('textSrc','크레인 ')">크레인</span>
-                    <span class="chip" onclick="appendTerm('textSrc','양생 ')">양생</span>
-                    <span class="chip" onclick="appendTerm('textSrc','배치플랜트 ')">배치플랜트</span>
-                    <span class="chip" onclick="appendTerm('textSrc','슬래그 ')">슬래그</span>
-                    <span class="chip" onclick="appendTerm('textSrc','보호구 ')">보호구</span>
-                    <span class="chip" onclick="appendTerm('textSrc','위험성평가 ')">위험성평가</span>
-                    <span class="chip" onclick="appendTerm('textSrc','일상점검 ')">일상점검</span>
-                    <span class="chip" onclick="appendTerm('textSrc','불량 ')">불량</span>
-                    <span class="chip" onclick="appendTerm('textSrc','치수 ')">치수</span>
-                </div>
-                <select id="textDir" class="select-ctrl" style="margin-bottom:8px;">
-                    <option value="ko2km">한국어 → 크메르어</option>
-                    <option value="km2ko">크메르어 → 한국어</option>
-                </select>
-                <textarea id="textSrc" class="textarea-ctrl" placeholder="번역할 문장을 입력하세요. 숫자, 치수(mm), 설비명칭이 유지됩니다."></textarea>
-                <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="runTextTranslate()">번역 실행</button>
-                <div id="textResult" class="result-box" style="display:none;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:11px;font-weight:800;color:#1d4ed8;">번역 결과</span>
-                        <div style="display:flex;gap:6px;">
-                            <button class="btn btn-outline btn-sm" onclick="copyText(document.getElementById('textDst').textContent)">복사</button>
-                            <button class="btn btn-blue btn-sm" onclick="shareText('현장소통 번역', document.getElementById('textDst').textContent)">공유</button>
-                        </div>
-                    </div>
-                    <div id="textDst" class="result-km"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. 업무지시 -->
-        <section id="view-workorder" class="view">
-            <div class="sub-header c-amber" style="color:#0f172a;">
-                <div><h2>업무지시</h2><p style="color:#334155;">지시 정리 · 한/크메르 동시 전달 · 이해 확인</p></div>
-                <button class="btn-back" style="background:rgba(0,0,0,0.12);color:#0f172a;" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card">
-                <div class="card-title">관리자 업무지시 입력</div>
-                <textarea id="woInput" class="textarea-ctrl" placeholder="예: 2호기 호이스트 점검 후 몰드 5개 정리하고 치수 500mm 확인해 주세요."></textarea>
-                <div class="row-gap">
-                    <button class="btn btn-outline" style="flex-shrink:0;" onclick="woVoice()">음성 입력</button>
-                    <button class="btn btn-amber btn-block" onclick="createWO()">업무지시 발행</button>
-                </div>
-            </div>
-            <div id="woList"></div>
-        </section>
-
-        <!-- 6. 생산교육 -->
-        <section id="view-production" class="view">
-            <div class="sub-header c-slate">
-                <div><h2>생산교육</h2><p>PHC 파일·콘크리트 제조공정 · 사진 활용</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card">
-                <div class="card-title">PHC 파일 표준 공정 (터치 시 한/크메르 안내)</div>
-                <button class="sample-btn" onclick="showLesson('prodBox','1단계: 철근 가공 및 조립','1. ការកាត់ និងដំឡើងដែកសរសៃ','도면 치수에 맞춰 PC강선 및 나선철근을 정확히 조립합니다.')">1단계: 철근 가공 및 조립</button>
-                <button class="sample-btn" onclick="showLesson('prodBox','2단계: 몰드 청소 및 이형제 도포','2. សម្អាតពុម្ពដែក (Mold) និងលាបប្រេង','몰드 내부 슬래그를 깨끗이 제거한 뒤 이형제를 고르게 바릅니다.')">2단계: 몰드 청소 및 이형제 도포</button>
-                <button class="sample-btn" onclick="showLesson('prodBox','3단계: 콘크리트 타설 및 원심성형','3. ចាក់បេតុង និងបង្វិលពុម្ព','배치플랜트에서 혼합한 콘크리트를 투입하고 원심력으로 다집니다.')">3단계: 콘크리트 타설 및 원심성형</button>
-                <button class="sample-btn" onclick="showLesson('prodBox','4단계: 증기 양생 (Curing)','4. ការបន្ទុំបេតុងដោយចំហាយទឹក (Curing)','보일러 온도와 양생 시간을 정확히 지켜 강도를 확보합니다.')">4단계: 증기 양생 (Curing)</button>
-                <div id="prodBox" class="result-box" style="display:none;"></div>
-            </div>
-            <div class="card">
-                <div class="card-title">현장 사진 첨부 (선택)</div>
-                <input type="file" accept="image/*" class="input-ctrl" onchange="previewPhoto(this,'prodPhoto')">
-                <img id="prodPhoto" style="display:none;width:100%;border-radius:12px;margin-top:8px;max-height:220px;object-fit:cover;">
-            </div>
-        </section>
-
-        <!-- 7. 품질교육 -->
-        <section id="view-quality" class="view">
-            <div class="sub-header c-teal">
-                <div><h2>품질교육</h2><p>품질기준 · 불량 원인 및 예방방법</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card">
-                <div class="card-title">주요 불량 유형 (터치 시 한/크메르 설명)</div>
-                <button class="sample-btn" onclick="showLesson('qualBox','균열 (크랙) 불량','បញ្ហាស្នាមប្រេះ (Crack)','양생 온도 급변 또는 탈형 충격 주의. 온도를 서서히 올리고 내리세요.')">• 균열 (크랙) 불량 및 예방</button>
-                <button class="sample-btn" onclick="showLesson('qualBox','재료분리 / 곰보 현상','បញ្ហាបេតុងមិនស្មើគ្នា / មានរន្ធ','콘크리트 배합비 및 원심성형 시간을 반드시 준수하세요.')">• 재료분리 / 곰보 현상</button>
-                <button class="sample-btn" onclick="showLesson('qualBox','치수 불량 (외경/두께/길이)','បញ្ហាទំហំមិនត្រឹមត្រូវ','몰드 조립 전 볼트 체결 상태와 간격을 줄자로 확인하세요.')">• 치수 불량 (외경/두께/길이)</button>
-                <div id="qualBox" class="result-box" style="display:none;"></div>
-            </div>
-        </section>
-
-        <!-- 8. 안전교육 -->
-        <section id="view-safety" class="view">
-            <div class="sub-header c-red">
-                <div><h2>안전교육</h2><p>보호구 착용 · 위험요소 · 비상행동요령</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card">
-                <div class="card-title">⚠️ 작업 전 필수 안전수칙 (TBM)</div>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">안전모 착용</div><div class="check-km">ពាក់មួកសុវត្ថិភាព</div></div></label>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">안전화 및 보호장갑 착용</div><div class="check-km">ពាក់ស្បែកជើង និងស្រោមដៃសុវត្ថិភាព</div></div></label>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">크레인/호이스트 하부 출입 금지</div><div class="check-km">ហាមចូលក្រោមដងស្ទូច (Crane / Hoist)</div></div></label>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">비상정지(E-Stop) 버튼 위치 확인</div><div class="check-km">ពិនិត្យទីតាំងប៊ូតុងបញ្ឈប់បន្ទាន់ (E-Stop)</div></div></label>
-                <button id="safetyConfirmBtn" class="btn btn-red btn-block" onclick="confirmSafety()">안전수칙 이해 확인 (យល់ហើយ)</button>
-            </div>
-            <div class="card">
-                <div class="card-title">🚨 비상상황 행동요령</div>
-                <div style="font-size:12px;color:#334155;line-height:1.6;">
-                    1. 이상 발생 시 즉시 <b>비상정지(E-Stop)</b> 누름<br>
-                    2. 주변 작업자에게 크게 외쳐 알림<br>
-                    3. 관리자 및 반장님께 즉시 보고 (119 / 안전담당자)
-                </div>
-            </div>
-        </section>
-
-        <!-- 9. 설비교육 -->
-        <section id="view-equipment" class="view">
-            <div class="sub-header c-orange">
-                <div><h2>설비교육</h2><p>호이스트 · 크레인 · 보일러 · 몰드 점검</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card">
-                <div class="card-title">일상점검 체크리스트</div>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">호이스트 와이어로프 및 후크 이상 유무</div><div class="check-km">ពិនិត្យខ្សែកាប និងទំពក់ហួយស្ត៍ (Hoist)</div></div></label>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">크레인 주행 경보음 및 브레이크 작동</div><div class="check-km">ពិនិត្យសំឡេងរោទិ៍ និងហ្វ្រាំងដងស្ទូច (Crane)</div></div></label>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">보일러 압력계·온도계 정상 범위</div><div class="check-km">ពិនិត្យសម្ពាធ និងសីតុណ្ហភាពឡចំហាយ (Boiler)</div></div></label>
-                <label class="check-item"><input type="checkbox"><div><div class="check-ko">몰드 볼트 풀림·균열 여부</div><div class="check-km">ពិនិត្យប៊ូឡុង និងស្នាមប្រេះពុម្ពដែក (Mold)</div></div></label>
-            </div>
-            <div class="card">
-                <div class="card-title">설비 이상 보고 (빠른 번역)</div>
-                <input id="eqInput" class="input-ctrl" placeholder="예: 2호기 호이스트에서 이상한 소리가 납니다.">
-                <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="reportEq()">한/크메르 보고문 생성</button>
-                <div id="eqBox" class="result-box" style="display:none;"></div>
-            </div>
-        </section>
-
-        <!-- 10. 문서 제작 -->
-        <section id="view-document" class="view">
-            <div class="sub-header c-purple">
-                <div><h2>문서 제작</h2><p>한·크메르 병기 · PDF 인쇄 · Word 저장</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card no-print">
-                <div class="card-title">문서 내용 입력</div>
-                <input id="docTitle" class="input-ctrl" placeholder="문서 제목 (예: 작업 전 안전수칙 안내)" style="margin-bottom:8px;">
-                <textarea id="docBody" class="textarea-ctrl" placeholder="안내하거나 교육할 한국어 내용을 입력하세요."></textarea>
-                <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="buildDoc()">한/크메르 병기 문서 생성</button>
-            </div>
-            <div id="docPreviewWrap" style="display:none;">
-                <div class="grid-3 no-print" style="margin-bottom:8px;">
-                    <button class="btn btn-primary btn-sm" onclick="window.print()">PDF / 인쇄</button>
-                    <button class="btn btn-blue btn-sm" onclick="downloadWord()">Word 저장</button>
-                    <button class="btn btn-amber btn-sm" onclick="shareText('현장소통 문서', document.getElementById('docPreviewCard').innerText)">카톡/공유</button>
-                </div>
-                <div id="docPreviewCard" class="card"></div>
-            </div>
-        </section>
-
-        <!-- 11. 직원 상담 -->
-        <section id="view-counseling" class="view">
-            <div class="sub-header c-rose">
-                <div><h2>직원 상담</h2><p>근무 · 급여 · 근태 · 생활 (개인정보 보호)</p></div>
-                <button class="btn-back" onclick="go('home')">← 홈</button>
-            </div>
-            <div class="card" style="background:#fff1f2;border-color:#fecdd3;font-size:12px;color:#881337;">
-                🔒 상담 내용은 외부 서버로 전송되지 않으며, 이 기기에서만 확인·삭제할 수 있습니다.
-            </div>
-            <div class="card">
-                <div class="card-title">자주 쓰는 상담 표현</div>
-                <button class="sample-btn" onclick="showLesson('csBox','급여 명세서 확인이 필요합니다.','ខ្ញុំត្រូវការពិនិត្យប័ណ្ណប្រាក់ខែ។','급여 / 수당 / 공제 내역 문의')">• 급여 명세서 문의</button>
-                <button class="sample-btn" onclick="showLesson('csBox','연차(휴가)를 신청하고 싶습니다.','ខ្ញុំចង់សុំច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំ។','근태 / 연차 신청')">• 연차·휴가 신청</button>
-                <button class="sample-btn" onclick="showLesson('csBox','몸이 아파서 병원에 가야 합니다.','ខ្ញុំឈឺ ហើយត្រូវទៅមន្ទីរពេទ្យ។','건강 / 긴급 외출')">• 병원 진료·건강 상담</button>
-                <div id="csBox" class="result-box" style="display:none;background:#fff1f2;border-color:#fda4af;"></div>
-            </div>
-            <div class="card">
-                <textarea id="csInput" class="textarea-ctrl" placeholder="고충이나 문의 사항을 자유롭게 입력하세요."></textarea>
-                <button class="btn btn-primary btn-block" style="margin-top:8px;background:#e11d48;" onclick="saveCounsel()">번역 및 비공개 기록</button>
-            </div>
-        </section>
-    </main>
-
-    <!-- Fixed Bottom Navigation Bar -->
-    <nav class="bottom-nav">
-        <button class="nav-item active" data-nav="home" onclick="go('home')">
-            <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
-            <span>홈</span>
-        </button>
-        <button class="nav-item" data-nav="twoway" onclick="go('twoway')">
-            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>양방향대화</span>
-        </button>
-        <button class="nav-item" data-nav="workorder" onclick="go('workorder')">
-            <svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-            <span>업무지시</span>
-        </button>
-        <button class="nav-item safety" data-nav="safety" onclick="go('safety')">
-            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-            <span>안전교육</span>
-        </button>
-    </nav>
-</div>
+<header>
+  <div class="brand" onclick="goScreen('home')" style="cursor:pointer;">
+    <div class="logo">現</div>
+    <div>
+      <div class="brand-title">현장소통</div>
+      <div class="brand-sub">PHC 파일·콘크리트 · 한국어/크메르어</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    <button class="btn-header" onclick="openApiModal()">⚙️ 설정</button>
+  </div>
+</header>
 
 <div id="toast"></div>
 
+<main>
+  <!-- 1. 홈 화면 -->
+  <section id="screen-home" class="screen active">
+    <div class="banner">
+      <div>
+        <div class="banner-sub">PHC 파일 · 콘크리트 현장 전용</div>
+        <div class="banner-title">관리자 · 캄보디아 근로자 14명 통합 소통</div>
+        <div class="banner-desc" id="homeApiStatus">상단 ⚙️ 설정에서 Gemini API 키를 입력하세요.</div>
+      </div>
+      <div style="font-size:22px;">🇰🇷🤝🇰🇭</div>
+    </div>
+
+    <div class="grid-menu">
+      <button class="menu-card bg-blue" onclick="goScreen('ko2km')">
+        <span class="icon">🎤</span>
+        <span class="label">한국어로 말하기</span>
+        <span class="desc">한국어 음성 → 크메르어 번역</span>
+      </button>
+      <button class="menu-card bg-green" onclick="goScreen('km2ko')">
+        <span class="icon">🎙️</span>
+        <span class="label">크메르어로 말하기</span>
+        <span class="desc">크메르어 음성 → 한국어 번역</span>
+      </button>
+      <button class="menu-card bg-purple" onclick="goScreen('chat')">
+        <span class="icon">💬</span>
+        <span class="label">양방향 대화</span>
+        <span class="desc">한 대의 폰으로 연속 대화</span>
+      </button>
+      <button class="menu-card bg-orange" onclick="goScreen('order')">
+        <span class="icon">📋</span>
+        <span class="label">업무지시</span>
+        <span class="desc">AI 현장 지시문 번역·정리</span>
+      </button>
+      <button class="menu-card bg-teal" onclick="goScreen('quality')">
+        <span class="icon">🔍</span>
+        <span class="label">품질교육</span>
+        <span class="desc">몰드·양생·슬래그 관리</span>
+      </button>
+      <button class="menu-card bg-red" onclick="goScreen('safety')">
+        <span class="icon">🦺</span>
+        <span class="label">안전교육</span>
+        <span class="desc">크레인·호이스트·보호구</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. 한국어로 말하기 -->
+  <section id="screen-ko2km" class="screen">
+    <div class="page-header bg-blue">
+      <div>
+        <h2>한국어로 말하기</h2>
+        <p>한국어 음성 → 크메르어 번역 · 음성 출력</p>
+      </div>
+      <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    </div>
+
+    <div class="card">
+      <div class="mic-wrap">
+        <button id="btnMicKo" class="mic-btn" onclick="toggleSingleSpeech('ko-KR', 'btnMicKo', 'statusKo', 'previewKo', 'inputKo', 'km')">마이크</button>
+        <div id="statusKo" class="mic-status">마이크를 누르고 한국어로 말씀하세요</div>
+        <div id="previewKo" class="live-preview"></div>
+      </div>
+
+      <div class="quick-title">빠른 현장 문장 (터치 즉시 번역)</div>
+      <button class="quick-btn" onclick="runKoTranslate('2호기 호이스트 점검하고 몰드 정리해 주세요.')">• 2호기 호이스트 점검하고 몰드 정리해 주세요.</button>
+      <button class="quick-btn" onclick="runKoTranslate('양생실 온도 확인 후 작업장 바닥 슬래그를 청소하세요.')">• 양생실 온도 확인 후 작업장 바닥 슬래그를 청소하세요.</button>
+      <button class="quick-btn" onclick="runKoTranslate('크레인 작업 중에는 반드시 안전모와 안전화를 착용하세요.')">• 크레인 작업 중에는 반드시 안전모와 안전화를 착용하세요.</button>
+
+      <div class="input-row">
+        <input id="inputKo" type="text" placeholder="직접 입력 또는 키보드 마이크 사용..." />
+        <button class="btn-send" onclick="runKoTranslate()">번역</button>
+      </div>
+    </div>
+
+    <div id="resultKoWrap" class="card" style="display:none;">
+      <div class="quick-title" style="margin-top:0;">한국어 원문</div>
+      <div id="origKoText" style="font-size:15px; font-weight:700; margin-bottom:10px;"></div>
+      <div class="result-box">
+        <div class="result-label">크메르어 번역</div>
+        <div id="transKmText" class="result-text">번역 중...</div>
+        <div class="result-actions">
+          <button class="btn-sm" onclick="speakText(document.getElementById('transKmText').innerText, 'km-KH')">🔊 듣기</button>
+          <button class="btn-sm outline" onclick="copyText(document.getElementById('transKmText').innerText)">복사</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 크메르어로 말하기 -->
+  <section id="screen-km2ko" class="screen">
+    <div class="page-header bg-green">
+      <div>
+        <h2>크메르어로 말하기</h2>
+        <p>크메르어 음성 → 한국어 번역 · 음성 출력</p>
+      </div>
+      <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    </div>
+
+    <div class="card">
+      <div class="mic-wrap">
+        <button id="btnMicKm" class="mic-btn green" onclick="toggleSingleSpeech('km-KH', 'btnMicKm', 'statusKm', 'previewKm', 'inputKm', 'ko')">마이크</button>
+        <div id="statusKm" class="mic-status">ចុចម៉ៃក្រូហ្វូនហើយនិយាយភាសាខ្មែរ</div>
+        <div id="previewKm" class="live-preview"></div>
+      </div>
+
+      <div class="input-row">
+        <input id="inputKm" type="text" placeholder="វាយអត្ថបទភាសាខ្មែរ..." />
+        <button class="btn-send green" onclick="runKmTranslate()">번역</button>
+      </div>
+    </div>
+
+    <div id="resultKmWrap" class="card" style="display:none;">
+      <div class="quick-title" style="margin-top:0;">크메르어 원문</div>
+      <div id="origKmText" style="font-size:15px; font-weight:700; margin-bottom:10px;"></div>
+      <div class="result-box" style="background:#ecfdf5; border-color:#a7f3d0;">
+        <div class="result-label" style="color:#047857;">한국어 번역</div>
+        <div id="transKoText" class="result-text">번역 중...</div>
+        <div class="result-actions">
+          <button class="btn-sm" style="background:#059669;" onclick="speakText(document.getElementById('transKoText').innerText, 'ko-KR')">🔊 듣기</button>
+          <button class="btn-sm outline" onclick="copyText(document.getElementById('transKoText').innerText)">복사</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 양방향 대화 -->
+  <section id="screen-chat" class="screen">
+    <div class="page-header bg-purple">
+      <div>
+        <h2>양방향 대화</h2>
+        <p>한 대의 스마트폰으로 연속 대화</p>
+      </div>
+      <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    </div>
+
+    <div class="card">
+      <div id="chatBox" class="chat-box">
+        <div class="chat-empty">대화 기록이 없습니다.<br>아래 버튼으로 대화를 시작하세요.</div>
+      </div>
+
+      <div id="chatLivePreview" class="live-preview" style="margin-bottom:8px;"></div>
+
+      <div class="chat-controls">
+        <button id="btnChatKo" class="btn-talk bg-blue" onclick="toggleChatSpeech('ko-KR', 'btnChatKo')">🇰🇷 한국어 말하기</button>
+        <button id="btnChatKm" class="btn-talk bg-green" onclick="toggleChatSpeech('km-KH', 'btnChatKm')">🇰🇭 크메르어 말하기</button>
+      </div>
+
+      <div class="input-row">
+        <input id="chatInput" type="text" placeholder="메시지 직접 입력..." />
+        <button class="btn-send" onclick="sendChatInput('ko')">KO→KM</button>
+        <button class="btn-send green" onclick="sendChatInput('km')">KM→KO</button>
+      </div>
+      <button class="quick-btn" style="text-align:center; margin-top:8px; color:#64748b;" onclick="clearChat()">대화 기록 지우기</button>
+    </div>
+  </section>
+
+  <!-- 5. 업무지시 / 품질교육 / 안전교육 -->
+  <section id="screen-order" class="screen">
+    <div class="page-header bg-orange">
+      <div><h2>업무지시</h2><p>현장 지시사항 빠른 번역</p></div>
+      <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    </div>
+    <div class="card">
+      <button class="quick-btn" onclick="goAndTranslate('오늘 오전까지 1라인 몰드 청소 및 이형제 도포를 완료하세요.')">• 1라인 몰드 청소 및 이형제 도포</button>
+      <button class="quick-btn" onclick="goAndTranslate('슬래그 분진 발생 시 즉시 작업 중지하고 환기하세요.')">• 슬래그 분진 발생 시 작업 중지</button>
+      <button class="quick-btn" onclick="goAndTranslate('점심 식사 전 모든 호이스트 리모컨을 지정 위치에 보관하세요.')">• 호이스트 리모컨 지정 위치 보관</button>
+    </div>
+  </section>
+
+  <section id="screen-quality" class="screen">
+    <div class="page-header bg-teal">
+      <div><h2>품질교육</h2><p>PHC 파일 품질 기준</p></div>
+      <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    </div>
+    <div class="card">
+      <button class="quick-btn" onclick="goAndTranslate('콘크리트 타설 전 몰드 볼트 체결 상태를 반드시 확인하세요.')">• 몰드 볼트 체결 상태 확인</button>
+      <button class="quick-btn" onclick="goAndTranslate('양생실 증기 온도와 시간을 기준표에 맞춰 기록하세요.')">• 양생실 증기 온도·시간 기록</button>
+      <button class="quick-btn" onclick="goAndTranslate('균열이나 파손이 있는 파일은 즉시 반장에게 보고하세요.')">• 균열·파손 파일 즉시 보고</button>
+    </div>
+  </section>
+
+  <section id="screen-safety" class="screen">
+    <div class="page-header bg-red">
+      <div><h2>안전교육</h2><p>크레인·보호구 안전 수칙</p></div>
+      <button class="btn-header" onclick="goScreen('home')">← 홈</button>
+    </div>
+    <div class="card">
+      <button class="quick-btn" onclick="goAndTranslate('크레인으로 몰드를 들어 올릴 때 절대 아래로 지나가지 마세요.')">• 인양 중인 몰드 하부 통행 금지</button>
+      <button class="quick-btn" onclick="goAndTranslate('모든 작업자는 안전모, 안전화, 보안경을 반드시 착용하세요.')">• 안전모·안전화·보안경 필수 착용</button>
+      <button class="quick-btn" onclick="goAndTranslate('이상 소음이나 누유가 발견되면 즉시 비상정지 버튼을 누르세요.')">• 이상 발생 시 비상정지 버튼 사용</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-home" class="active" onclick="goScreen('home')"><span class="nav-icon">🏠</span>홈</button>
+  <button id="nav-chat" onclick="goScreen('chat')"><span class="nav-icon">💬</span>양방향대화</button>
+  <button id="nav-order" onclick="goScreen('order')"><span class="nav-icon">📋</span>업무지시</button>
+  <button id="nav-safety" onclick="goScreen('safety')"><span class="nav-icon">🛡️</span>안전교육</button>
+</nav>
+
+<!-- Gemini API 키 설정 팝업 -->
+<div id="apiModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#fff; width:100%; max-width:360px; border-radius:16px; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 8px 0; font-size:17px; color:#1e3a8a;">⚙️ Gemini API 설정</h3>
+    <p style="margin:0 0 12px 0; font-size:13px; color:#475569; line-height:1.4;">
+      발급받은 Gemini API 키를 입력하세요.<br>
+      키는 GitHub에 올라가지 않고 <b>현재 기기에만 안전하게 저장</b>됩니다.
+    </p>
+    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy...로 시작하는 키 입력" 
+      style="width:100%; box-sizing:border-box; padding:12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; margin-bottom:10px;">
+    <div id="apiStatusMsg" style="font-size:12px; color:#059669; margin-bottom:12px; min-height:16px;"></div>
+    <div style="display:flex; gap:8px;">
+      <button onclick="saveApiKey()" style="flex:1; background:#2563eb; color:#fff; border:none; border-radius:10px; padding:12px; font-weight:bold; cursor:pointer;">저장하기</button>
+      <button onclick="closeApiModal()" style="flex:1; background:#e2e8f0; color:#334155; border:none; border-radius:10px; padding:12px; font-weight:bold; cursor:pointer;">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
-    // =========================================================================
-    // 1. OFFLINE DICTIONARY + GEMINI API (Optional live fallback)
-    // =========================================================================
-    const apiKey = "";
-    const DICT_KO_KM = {
-        "2호기 호이스트 점검하고 몰드 정리해 주세요.": "សូមត្រួតពិនិត្យហួយស្ត៍ (Hoist) ម៉ាស៊ីនលេខ 2 និងរៀបចំពុម្ពដែក (Mold) ឱ្យមានរបៀបរៀបរយ។",
-        "양생실 온도 확인 후 작업장 바닥 슬래그를 청소하세요.": "សូមពិនិត្យសីតុណ្ហភាពបន្ទប់បន្ទុំបេតុង (Curing) ហើយសម្អាតកាកសំណល់ដែក (Slag) នៅលើកម្រាលរោងចក្រ។",
-        "크레인 작업 중에는 반드시 안전모와 안전화를 착용하세요.": "ពេលកំពុងប្រើដងស្ទូច (Crane) ត្រូវតែពាក់មួកសុវត្ថិភាព និងស្បែកជើងសុវត្ថិភាពជានិច្ច។"
+  let activeRecognition = null;
+  let activeMicBtnId = null;
+  let lastTranscript = '';
+  let micStream = null;
+  let micUnlocked = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  function updateHomeApiStatus() {
+    const el = document.getElementById('homeApiStatus');
+    if (localStorage.getItem('GEMINI_API_KEY')) {
+      el.innerHTML = '✅ <b style="color:#059669;">Gemini API 연결됨</b> (실시간 번역 사용 가능)';
+    } else {
+      el.innerHTML = '⚠️ 상단 <b>⚙️ 설정</b>에서 Gemini API 키를 입력하세요.';
+    }
+  }
+  updateHomeApiStatus();
+
+  function goScreen(name) {
+    stopRecognition(true);
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById('screen-' + name);
+    if (target) target.classList.add('active');
+
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    const navBtn = document.getElementById('nav-' + name);
+    if (navBtn) navBtn.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goAndTranslate(text) {
+    goScreen('ko2km');
+    runKoTranslate(text);
+  }
+
+  // 아이폰 Safari 마이크 세션 선제 활성화
+  async function ensureMicPermission() {
+    if (micUnlocked) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micUnlocked = true;
+      // 스트림은 바로 닫아 SpeechRecognition과 충돌 방지
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+      return true;
+    } catch (err) {
+      console.warn('Mic permission error:', err);
+      return false;
+    }
+  }
+
+  function resetMicButtons() {
+    document.querySelectorAll('.mic-btn, .btn-talk').forEach(b => b.classList.remove('listening'));
+    const koBtn = document.getElementById('btnMicKo');
+    const kmBtn = document.getElementById('btnMicKm');
+    if (koBtn) koBtn.innerText = '마이크';
+    if (kmBtn) kmBtn.innerText = '마이크';
+    const cKo = document.getElementById('btnChatKo');
+    const cKm = document.getElementById('btnChatKm');
+    if (cKo) cKo.innerText = '🇰🇷 한국어 말하기';
+    if (cKm) cKm.innerText = '🇰🇭 크메르어 말하기';
+  }
+
+  function stopRecognition(silent = false) {
+    if (activeRecognition) {
+      try {
+        if (silent) activeRecognition.abort();
+        else activeRecognition.stop();
+      } catch (e) {}
+      activeRecognition = null;
+    }
+    activeMicBtnId = null;
+    resetMicButtons();
+  }
+
+  // 설정 창 열기 / 닫기 / 저장
+  function openApiModal() {
+    const savedKey = localStorage.getItem('GEMINI_API_KEY') || '';
+    document.getElementById('geminiApiKeyInput').value = savedKey;
+    const msg = document.getElementById('apiStatusMsg');
+    msg.style.color = savedKey ? '#059669' : '#d97706';
+    msg.innerText = savedKey ? '✅ 현재 저장된 키가 있습니다.' : '⚠️ 아직 API 키가 저장되지 않았습니다.';
+    document.getElementById('apiModal').style.display = 'flex';
+  }
+
+  function closeApiModal() {
+    document.getElementById('apiModal').style.display = 'none';
+  }
+
+  function saveApiKey() {
+    const key = document.getElementById('geminiApiKeyInput').value.trim();
+    const msg = document.getElementById('apiStatusMsg');
+    if (!key) {
+      msg.style.color = '#dc2626';
+      msg.innerText = 'API 키를 입력해 주세요.';
+      return;
+    }
+    localStorage.setItem('GEMINI_API_KEY', key);
+    msg.style.color = '#059669';
+    msg.innerText = '✅ 저장 완료! 이제 실제 번역이 작동합니다.';
+    updateHomeApiStatus();
+    setTimeout(closeApiModal, 700);
+  }
+
+  // Gemini API 번역
+  async function callGeminiTranslate(text, targetLang) {
+    const apiKey = localStorage.getItem('GEMINI_API_KEY');
+    if (!apiKey) {
+      return `[API 키 미설정] 상단 ⚙️ 설정에서 Gemini API 키를 입력해 주세요.`;
+    }
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const prompt = `당신은 PHC 파일 및 콘크리트 제조 공장 현장 통역가입니다. 다음 문장을 자연스러운 ${targetLang}로만 번역하세요. 부연 설명 없이 번역 결과만 출력하세요.\n\n문장: ${text}`;
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      return data.candidates[0].content.parts[0].text.trim();
+    } catch (err) {
+      console.error(err);
+      return `[번역 오류] API 키 또는 네트워크를 확인해 주세요.`;
+    }
+  }
+
+  // 1. 단일 화면 음성인식 (실시간 미리보기 + 수동 종료 시 즉시 번역)
+  async function toggleSingleSpeech(lang, btnId, statusId, previewId, inputId, targetDir) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById(btnId);
+    const status = document.getElementById(statusId);
+    const preview = document.getElementById(previewId);
+
+    // 이미 녹음 중이면 중지하고 들린 텍스트 즉시 번역
+    if (activeMicBtnId === btnId && activeRecognition) {
+      const captured = lastTranscript.trim();
+      stopRecognition(false);
+      if (captured) {
+        status.innerText = '인식 완료!';
+        preview.style.display = 'none';
+        if (targetDir === 'km') runKoTranslate(captured);
+        else runKmTranslate(captured);
+      } else {
+        status.innerText = '들린 소리가 없습니다. 다시 눌러 주세요.';
+      }
+      return;
+    }
+
+    if (!SpeechRec) {
+      showToast('이 브라우저에서는 음성인식을 지원하지 않습니다. 입력창 키보드 마이크를 사용해 주세요.');
+      document.getElementById(inputId).focus();
+      return;
+    }
+
+    stopRecognition(true);
+    status.innerText = '마이크 권한 확인 중...';
+    const ok = await ensureMicPermission();
+    if (!ok) {
+      status.innerText = '마이크 권한이 차단되었습니다.';
+      showToast('Safari 주소창 왼쪽 ≡ > 웹사이트 설정 > 마이크 허용 후 다시 시도하세요.');
+      return;
+    }
+
+    lastTranscript = '';
+    let submitted = false;
+    const rec = new SpeechRec();
+    rec.lang = lang;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    activeRecognition = rec;
+    activeMicBtnId = btnId;
+
+    rec.onstart = () => {
+      btn.classList.add('listening');
+      btn.innerText = '완료';
+      status.innerText = '듣고 있습니다... 말한 뒤 [완료]를 누르세요';
+      preview.style.display = 'block';
+      preview.innerText = '음성 대기 중...';
     };
-    const DICT_KM_KO = {
-        "យល់ហើយ បង! ខ្ញុំនឹងធ្វើភ្លាមៗ។": "네, 이해했습니다! 바로 작업하겠습니다.",
-        "ម៉ាស៊ីនមានសំឡេងខុសប្រក្រតី សូមជួយពិនិត្យ។": "설비에서 이상한 소리가 납니다. 확인해 주세요."
+
+    rec.onresult = (e) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const piece = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += piece;
+        else interim += piece;
+      }
+      const combined = (finalText + interim).trim();
+      if (combined) {
+        lastTranscript = combined;
+        preview.innerText = combined;
+        document.getElementById(inputId).value = combined;
+      }
+      if (finalText.trim() && !submitted) {
+        submitted = true;
+        status.innerText = '인식 완료!';
+        stopRecognition(true);
+        preview.style.display = 'none';
+        if (targetDir === 'km') runKoTranslate(finalText.trim());
+        else runKmTranslate(finalText.trim());
+      }
     };
-    const TERMS = [
-        ["몰드","ពុម្ពដែក (Mold)"],["호이스트","ហួយស្ត៍ (Hoist)"],["크레인","ដងស្ទូច (Crane)"],
-        ["양생","ការបន្ទុំបេតុង (Curing)"],["배치플랜트","រោងចក្រលាយបេតុង"],["슬래그","កាកសំណល់ដែក (Slag)"],
-        ["보일러","ឡចំហាយ (Boiler)"],["보호구","ឧបករណ៍ការពារខ្លួន (PPE)"],["위험성평가","ការវាយតម្លៃហានិភ័យ"],
-        ["일상점검","ការត្រួតពិនិត្យប្រចាំថ្ងៃ"],["불량","ខូច / មិនល្អ (NG)"],["치수","ទំហំ / ខ្នាត"],
-        ["비상정지","បញ្ឈប់បន្ទាន់ (E-Stop)"],["급여","ប្រាក់ខែ"],["연차","ឈប់សម្រាកប្រចាំឆ្នាំ"]
-    ];
 
-    function offlineTranslate(text, dir) {
-        const t = (text || "").trim();
-        if (dir === "ko2km" && DICT_KO_KM[t]) return DICT_KO_KM[t];
-        if (dir === "km2ko" && DICT_KM_KO[t]) return DICT_KM_KO[t];
-        let out = t;
-        TERMS.forEach(([ko, km]) => {
-            if (dir === "ko2km" && out.includes(ko)) out = out.replaceAll(ko, km);
-            if (dir === "km2ko" && out.includes(km)) out = out.replaceAll(km, ko);
-        });
-        if (out === t) {
-            return dir === "ko2km"
-                ? "[현장 번역 안내] " + t + " (API 연결 시 자연어 번역 적용)"
-                : "[번역 안내] " + t + " (API 연결 시 자연어 번역 적용)";
+    rec.onerror = (e) => {
+      console.warn('Speech error:', e.error);
+      stopRecognition(true);
+      preview.style.display = 'none';
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        status.innerText = '마이크 권한 확인 필요';
+        showToast('Safari 설정에서 마이크 허용 후 새로고침해 주세요.');
+      } else if (e.error === 'no-speech') {
+        status.innerText = '소리가 감지되지 않았습니다. 다시 눌러 크게 말씀해 주세요.';
+      } else {
+        status.innerText = '인식 오류: 직접 입력창 키보드 마이크를 이용해 보세요.';
+        showToast('음성인식이 불안정합니다. 키보드 마이크를 사용해 보세요.');
+      }
+    };
+
+    rec.onend = () => {
+      const captured = lastTranscript.trim();
+      const wasActive = activeMicBtnId === btnId;
+      activeRecognition = null;
+      activeMicBtnId = null;
+      resetMicButtons();
+      if (wasActive && !submitted && captured) {
+        submitted = true;
+        status.innerText = '인식 완료!';
+        preview.style.display = 'none';
+        if (targetDir === 'km') runKoTranslate(captured);
+        else runKmTranslate(captured);
+      } else if (wasActive && !submitted) {
+        preview.style.display = 'none';
+        if (status.innerText.includes('듣고 있습니다')) {
+          status.innerText = '마이크를 누르고 다시 말씀하세요.';
         }
-        return out;
+      }
+    };
+
+    try {
+      rec.start();
+    } catch (e) {
+      stopRecognition(true);
+      status.innerText = '시작 실패: 다시 한 번 눌러 주세요.';
+    }
+  }
+
+  async function runKoTranslate(preset) {
+    const text = (preset || document.getElementById('inputKo').value).trim();
+    if (!text) return;
+    document.getElementById('inputKo').value = text;
+    document.getElementById('resultKoWrap').style.display = 'block';
+    document.getElementById('origKoText').innerText = text;
+    document.getElementById('transKmText').innerText = '번역 중...';
+    const result = await callGeminiTranslate(text, '크메르어(Khmer)');
+    document.getElementById('transKmText').innerText = result;
+  }
+
+  async function runKmTranslate(preset) {
+    const text = (preset || document.getElementById('inputKm').value).trim();
+    if (!text) return;
+    document.getElementById('inputKm').value = text;
+    document.getElementById('resultKmWrap').style.display = 'block';
+    document.getElementById('origKmText').innerText = text;
+    document.getElementById('transKoText').innerText = '번역 중...';
+    const result = await callGeminiTranslate(text, '한국어');
+    document.getElementById('transKoText').innerText = result;
+  }
+
+  // 2. 양방향 대화 음성인식
+  async function toggleChatSpeech(lang, btnId) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById(btnId);
+    const preview = document.getElementById('chatLivePreview');
+    const dir = lang === 'ko-KR' ? 'ko' : 'km';
+
+    if (activeMicBtnId === btnId && activeRecognition) {
+      const captured = lastTranscript.trim();
+      stopRecognition(false);
+      preview.style.display = 'none';
+      if (captured) addChatMessage(dir, captured);
+      return;
     }
 
-    async function smartTranslate(text, dir) {
-        const t = (text || "").trim();
-        if (!t) return "";
-        if (dir === "ko2km" && DICT_KO_KM[t]) return DICT_KO_KM[t];
-        if (dir === "km2ko" && DICT_KM_KO[t]) return DICT_KM_KO[t];
-        try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            const prompt = dir === "ko2km"
-                ? `Translate this Korean PHC pile concrete factory sentence to clear polite Khmer. Preserve numbers/units. Return ONLY Khmer text:\n${t}`
-                : `Translate this Khmer factory sentence to clear Korean. Return ONLY Korean text:\n${t}`;
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            if (!res.ok) throw new Error("API unavailable");
-            const data = await res.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            return txt ? txt.trim() : offlineTranslate(t, dir);
-        } catch (e) {
-            return offlineTranslate(t, dir);
-        }
+    if (!SpeechRec) {
+      showToast('입력창의 키보드 마이크를 사용해 주세요.');
+      document.getElementById('chatInput').focus();
+      return;
     }
 
-    // =========================================================================
-    // 2. NAVIGATION & UTILITIES
-    // =========================================================================
-    function go(viewId) {
-        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-        const target = document.getElementById("view-" + viewId);
-        if (target) target.classList.add("active");
-        document.getElementById("headerHomeBtn").classList.toggle("show", viewId !== "home");
-        document.querySelectorAll(".nav-item").forEach(n => {
-            n.classList.toggle("active", n.getAttribute("data-nav") === viewId);
-        });
-        window.scrollTo(0, 0);
+    stopRecognition(true);
+    const ok = await ensureMicPermission();
+    if (!ok) {
+      showToast('Safari 웹사이트 설정에서 마이크를 허용해 주세요.');
+      return;
     }
 
-    function toast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.style.display = "block";
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
-    }
+    lastTranscript = '';
+    let submitted = false;
+    const rec = new SpeechRec();
+    rec.lang = lang;
+    rec.continuous = false;
+    rec.interimResults = true;
+    activeRecognition = rec;
+    activeMicBtnId = btnId;
 
-    function copyText(text) {
-        if (!text) return toast("복사할 내용이 없습니다.");
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); toast("복사되었습니다!"); } catch (e) { toast("복사 실패"); }
-        document.body.removeChild(ta);
-    }
+    rec.onstart = () => {
+      btn.classList.add('listening');
+      btn.innerText = '⏹ 말하기 완료';
+      preview.style.display = 'block';
+      preview.innerText = lang === 'ko-KR' ? '한국어로 듣고 있습니다...' : 'កំពុងស្តាប់ភាសាខ្មែរ...';
+    };
 
-    function shareText(title, text) {
-        if (navigator.share) {
-            navigator.share({ title, text }).catch(() => copyText(text));
-        } else {
-            copyText(text);
-            toast("복사됨 (카카오톡에 붙여넣기 하세요)");
-        }
-    }
+    rec.onresult = (e) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const piece = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += piece;
+        else interim += piece;
+      }
+      const combined = (finalText + interim).trim();
+      if (combined) {
+        lastTranscript = combined;
+        preview.innerText = combined;
+      }
+      if (finalText.trim() && !submitted) {
+        submitted = true;
+        stopRecognition(true);
+        preview.style.display = 'none';
+        addChatMessage(dir, finalText.trim());
+      }
+    };
 
-    function speak(text, lang) {
-        if (!("speechSynthesis" in window)) return toast("음성 출력을 지원하지 않는 기기입니다.");
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang;
-        u.rate = 0.92;
-        window.speechSynthesis.speak(u);
-    }
+    rec.onerror = (e) => {
+      stopRecognition(true);
+      preview.style.display = 'none';
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        showToast('마이크 권한을 허용한 뒤 새로고침해 주세요.');
+      } else if (e.error === 'no-speech') {
+        showToast('들린 소리가 없습니다. 다시 눌러 말씀하세요.');
+      } else {
+        showToast('음성인식 실패. 직접 입력창 키보드 마이크를 써보세요.');
+      }
+    };
 
-    function listen(lang, onStart, onResult, onEnd) {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { toast("이 브라우저는 음성인식을 지원하지 않습니다. 직접 입력해 주세요."); return; }
-        const rec = new SR();
-        rec.lang = lang;
-        rec.onstart = onStart;
-        rec.onresult = e => onResult(e.results[0][0].transcript);
-        rec.onerror = () => toast("음성인식 권한을 확인하거나 직접 입력해 주세요.");
-        rec.onend = onEnd;
-        try { rec.start(); } catch (e) { onEnd(); }
-    }
+    rec.onend = () => {
+      const captured = lastTranscript.trim();
+      const wasActive = activeMicBtnId === btnId;
+      activeRecognition = null;
+      activeMicBtnId = null;
+      resetMicButtons();
+      preview.style.display = 'none';
+      if (wasActive && !submitted && captured) {
+        submitted = true;
+        addChatMessage(dir, captured);
+      }
+    };
 
-    // =========================================================================
-    // 3. MODULE FUNCTIONS
-    // =========================================================================
-    function startSingleVoice(src) {
-        const btn = document.getElementById(src === "ko" ? "micKoBtn" : "micKmBtn");
-        const st = document.getElementById(src === "ko" ? "micKoStatus" : "micKmStatus");
-        listen(
-            src === "ko" ? "ko-KR" : "km-KH",
-            () => { btn.classList.add("recording"); st.textContent = "듣고 있습니다..."; },
-            txt => runSingleTranslate(src, txt),
-            () => { btn.classList.remove("recording"); st.textContent = ""; }
-        );
+    try { rec.start(); } catch (e) {
+      stopRecognition(true);
+      preview.style.display = 'none';
+      showToast('음성인식 시작 실패. 다시 눌러 주세요.');
     }
+  }
 
-    async function runSingleTranslate(src, text) {
-        if (!text || !text.trim()) return toast("내용을 입력해 주세요.");
-        const isKo = src === "ko";
-        document.getElementById(isKo ? "koResult" : "kmResult").style.display = "block";
-        document.getElementById(isKo ? "koSrcText" : "kmSrcText").textContent = text;
-        const dstEl = document.getElementById(isKo ? "koDstText" : "kmDstText");
-        dstEl.textContent = "번역 중...";
-        const out = await smartTranslate(text, isKo ? "ko2km" : "km2ko");
-        dstEl.textContent = out;
-        speak(out, isKo ? "km-KH" : "ko-KR");
-    }
+  function sendChatInput(dir) {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addChatMessage(dir, text);
+  }
 
-    // Two-way chat
-    let chats = [];
-    function renderChats() {
-        const box = document.getElementById("chatBox");
-        if (!chats.length) {
-            box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:30px 10px;">대화 기록이 없습니다.</div>';
-            return;
-        }
-        box.innerHTML = chats.map(c => `
-            <div class="bubble-wrap ${c.from}">
-                <div class="bubble-meta">${c.from === "ko" ? "🇰🇷 관리자" : "🇰🇭 근로자"} · ${c.time}</div>
-                <div class="bubble">
-                    <div class="bubble-src">${c.src}</div>
-                    <div class="bubble-dst">${c.dst}</div>
-                </div>
-            </div>`).join("");
-        box.scrollTop = box.scrollHeight;
-    }
-    function twoWayVoice(from) {
-        const btn = document.getElementById(from === "ko" ? "twoKoBtn" : "twoKmBtn");
-        listen(
-            from === "ko" ? "ko-KR" : "km-KH",
-            () => { btn.style.opacity = "0.7"; },
-            txt => addChat(from, txt),
-            () => { btn.style.opacity = "1"; }
-        );
-    }
-    function twoWaySend(from) {
-        const inp = document.getElementById("twoInput");
-        if (!inp.value.trim()) return toast("메시지를 입력하세요.");
-        addChat(from, inp.value.trim());
-        inp.value = "";
-    }
-    async function addChat(from, src) {
-        const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        chats.push({ from, src, dst: "번역 중...", time });
-        renderChats();
-        const dst = await smartTranslate(src, from === "ko" ? "ko2km" : "km2ko");
-        chats[chats.length - 1].dst = dst;
-        renderChats();
-        speak(dst, from === "ko" ? "km-KH" : "ko-KR");
-    }
-    function clearChat() { chats = []; renderChats(); toast("대화 기록을 지웠습니다."); }
+  async function addChatMessage(dir, text) {
+    const box = document.getElementById('chatBox');
+    const empty = box.querySelector('.chat-empty');
+    if (empty) empty.remove();
 
-    // Text Translate
-    function appendTerm(id, term) {
-        const el = document.getElementById(id);
-        el.value += term;
-        el.focus();
-    }
-    async function runTextTranslate() {
-        const src = document.getElementById("textSrc").value.trim();
-        const dir = document.getElementById("textDir").value;
-        if (!src) return toast("번역할 내용을 입력하세요.");
-        document.getElementById("textResult").style.display = "block";
-        document.getElementById("textDst").textContent = "번역 중...";
-        document.getElementById("textDst").textContent = await smartTranslate(src, dir);
-    }
+    const time = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ' + dir;
+    bubble.innerHTML = `<div class="meta">${dir === 'ko' ? '🇰🇷 관리자' : '🇰🇭 근로자'} · ${time}</div><div>${text}</div><div class="trans">번역 중...</div>`;
+    box.appendChild(bubble);
+    box.scrollTop = box.scrollHeight;
 
-    // Work Order
-    let workorders = [];
-    function woVoice() {
-        listen("ko-KR", () => toast("말씀해 주세요..."), t => { document.getElementById("woInput").value = t; }, () => {});
-    }
-    async function createWO() {
-        const raw = document.getElementById("woInput").value.trim();
-        if (!raw) return toast("업무지시 내용을 입력하세요.");
-        const km = await smartTranslate(raw, "ko2km");
-        workorders.unshift({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), ko: raw, km, status: "" });
-        document.getElementById("woInput").value = "";
-        renderWOs();
-        toast("업무지시가 발행되었습니다.");
-    }
-    function renderWOs() {
-        document.getElementById("woList").innerHTML = workorders.map((w, i) => `
-            <div class="card">
-                <div style="font-size:11px;color:#b45309;font-weight:800;margin-bottom:6px;">${w.time} 발행</div>
-                <div style="font-size:14px;font-weight:700;margin-bottom:6px;">[한국어] ${w.ko}</div>
-                <div style="font-size:14px;font-weight:800;color:#1e3a8a;margin-bottom:10px;">[크메르어] ${w.km}</div>
-                <div class="grid-2">
-                    <button class="btn ${w.status==='ok'?'btn-emerald':'btn-outline'} btn-sm" onclick="setWO(${i},'ok')">✅ 이해했습니다</button>
-                    <button class="btn ${w.status==='q'?'btn-red':'btn-outline'} btn-sm" onclick="setWO(${i},'q')">❓ 질문있습니다</button>
-                </div>
-            </div>`).join("");
-    }
-    function setWO(i, s) { workorders[i].status = s; renderWOs(); toast(s === "ok" ? "이해 확인 완료!" : "질문 요청 표시됨"); }
+    const targetLang = dir === 'ko' ? '크메르어(Khmer)' : '한국어';
+    const translated = await callGeminiTranslate(text, targetLang);
+    bubble.querySelector('.trans').innerText = translated;
+    box.scrollTop = box.scrollHeight;
+  }
 
-    // Training Lessons & Photo Preview
-    function showLesson(boxId, titleKo, titleKm, desc) {
-        const box = document.getElementById(boxId);
-        box.style.display = "block";
-        box.innerHTML = `<div class="result-ko">${titleKo}</div><div class="result-km" style="font-size:15px;">${titleKm}</div><p style="font-size:12px;color:#334155;margin-top:6px;">${desc}</p>`;
-    }
-    function previewPhoto(input, imgId) {
-        if (!input.files || !input.files[0]) return;
-        const r = new FileReader();
-        r.onload = e => {
-            const img = document.getElementById(imgId);
-            img.src = e.target.result;
-            img.style.display = "block";
-        };
-        r.readAsDataURL(input.files[0]);
-    }
+  function clearChat() {
+    document.getElementById('chatBox').innerHTML = '<div class="chat-empty">대화 기록이 없습니다.<br>아래 버튼으로 대화를 시작하세요.</div>';
+  }
 
-    // Safety Confirm
-    let safetyOk = false;
-    function confirmSafety() {
-        safetyOk = !safetyOk;
-        const btn = document.getElementById("safetyConfirmBtn");
-        btn.className = "btn btn-block " + (safetyOk ? "btn-emerald" : "btn-red");
-        btn.textContent = safetyOk ? "✅ 안전수칙 이해 확인 완료!" : "안전수칙 이해 확인 (យល់ហើយ)";
-        toast(safetyOk ? "안전수칙 확인 완료!" : "확인이 해제되었습니다.");
-    }
+  function speakText(text, lang) {
+    if (!window.speechSynthesis || !text || text.startsWith('[')) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  }
 
-    // Equipment Report
-    async function reportEq() {
-        const val = document.getElementById("eqInput").value.trim();
-        if (!val) return toast("이상 증상을 입력하세요.");
-        const box = document.getElementById("eqBox");
-        box.style.display = "block";
-        const km = await smartTranslate(val, "ko2km");
-        box.innerHTML = `<div class="result-ko">[보고] ${val}</div><div class="result-km" style="font-size:15px;">${km}</div>`;
-    }
-
-    // Document Maker (PDF Print / Word .doc)
-    async function buildDoc() {
-        const title = document.getElementById("docTitle").value.trim() || "현장소통 안내문";
-        const body = document.getElementById("docBody").value.trim();
-        if (!body) return toast("문서 내용을 입력하세요.");
-        const km = await smartTranslate(body, "ko2km");
-        const today = new Date().toISOString().slice(0, 10);
-        document.getElementById("docPreviewWrap").style.display = "block";
-        document.getElementById("docPreviewCard").innerHTML = `
-            <h3 style="font-size:16px;font-weight:900;color:#1e3a8a;margin-bottom:4px;">${title}</h3>
-            <div style="font-size:11px;color:#64748b;margin-bottom:10px;">작성일: ${today} | 현장소통 (한국어 · 크메르어)</div>
-            <div style="padding:10px;background:#f8fafc;border-radius:10px;margin-bottom:8px;font-size:13px;"><b>[한국어]</b><br>${body.replace(/\n/g,"<br>")}</div>
-            <div style="padding:10px;background:#eff6ff;border-radius:10px;font-size:14px;font-weight:700;color:#1e3a8a;"><b>[ភាសាខ្មែរ]</b><br>${km.replace(/\n/g,"<br>")}</div>`;
-        toast("문서가 생성되었습니다.");
-    }
-    function downloadWord() {
-        const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset='utf-8'></head><body>${document.getElementById("docPreviewCard").innerHTML}</body></html>`;
-        const blob = new Blob(["\ufeff", html], { type: "application/msword" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "현장소통_문서.doc";
-        a.click();
-        toast("Word(.doc) 저장 완료!");
-    }
-
-    // Counseling
-    function saveCounsel() {
-        const val = document.getElementById("csInput").value.trim();
-        if (!val) return toast("상담 내용을 입력하세요.");
-        smartTranslate(val, "ko2km").then(km => {
-            showLesson("csBox", val, km, "이 기기에만 비공개로 표시됩니다.");
-            document.getElementById("csInput").value = "";
-            toast("상담 내용이 번역되었습니다.");
-        });
-    }
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => showToast('복사되었습니다.'));
+  }
 </script>
 </body>
 </html>
